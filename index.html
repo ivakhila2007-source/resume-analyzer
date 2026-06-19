@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Resume Analyzer</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      width: 500px;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      background: #38bdf8;
+      border: none;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    pre {
+      margin-top: 15px;
+      background: #0b1220;
+      padding: 10px;
+      border-radius: 5px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+
+async function analyzeResume() {
+    const resumeText = document.getElementById("resume").value;
+    const output = document.getElementById("output");
+
+    // Show loading state
+    output.innerText = "Analyzing resume... ⏳";
+
+    try {
+        const response = await fetch("http://127.0.0.1:8001/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                resume_text: resumeText
+            })
+        });
+
+        // If server error (500, 404, etc.)
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText);
+        }
+
+        const data = await response.json();
+
+        console.log("Backend response:", data);
+
+        // Show proper output
+        if (data.analysis) {
+            output.innerText = data.analysis;
+        } else if (data.error) {
+            output.innerText = "Error: " + data.error;
+        } else {
+            output.innerText = "No response from server";
+        }
+
+    } catch (error) {
+        console.error("Request failed:", error);
+        output.innerText = "❌ Request failed: " + error.message;
+    }
+}
